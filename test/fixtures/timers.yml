@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  start_time: 2026-01-22 22:30:20
+  end_time: 2026-01-22 22:30:20
+  duration_seconds: 1
+  category: one
+
+two:
+  start_time: 2026-01-22 22:30:20
+  end_time: 2026-01-22 22:30:20
+  duration_seconds: 1
+  category: two

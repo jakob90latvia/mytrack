@@ -1,0 +1,111 @@
+
+<h1>Time Tracker</h1>
+
+<%= button_to "Manage Categories", categories_path, method: :get %>
+
+<% if @running_timer %>
+  <p>Running: <strong><%= @running_timer.category.name %></strong></p>
+  <%= button_to "Stop Timer", stop_timers_path, method: :post %>
+<% else %>
+  <p>No timer running</p>
+<% end %>
+
+<h3>Start Timer</h3>
+
+<% @categories.each do |cat| %>
+  <%= button_to cat.name, start_timers_path(category_id: cat.id), method: :post %>
+<% end %>
+
+<hr>
+
+<h3>Today's Timers</h3>
+
+<table>
+  <tr>
+    <th>Category</th>
+    <th>Start</th>
+    <th>End</th>
+    <th>Duration</th>
+  </tr>
+
+  <% @today_timers.each do |t| %>
+    <tr>
+      <td><%= t.category.name %></td>
+      <td><%= t.start_time.strftime("%H:%M:%S") %></td>
+      <td><%= t.end_time&.strftime("%H:%M:%S") || "running" %></td>
+      <td>
+        <% if t.duration_seconds %>
+          <%= (t.duration_seconds / 60).round %> min
+        <% else %>
+          running
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<hr>
+
+<h3>Today's Summary</h3>
+
+<ul>
+  <% @summary.each do |category, seconds| %>
+    <li>
+      <%= category.name %>:
+      <%= (seconds / 3600).floor %>h
+      <%= ((seconds % 3600) / 60).floor %>m
+    </li>
+  <% end %>
+</ul>
+
+<hr>
+
+<h3>Last 7 Days</h3>
+
+<div style="display:flex; gap:20px; flex-wrap:wrap;">
+
+  <% @last_7_days.each do |day| %>
+
+    <div style="border:1px solid #ccc; padding:10px; width:180px; border-radius:8px;">
+
+      <strong><%= day[:day_name] %></strong><br>
+      <small><%= day[:date] %></small><br><br>
+
+      <% if day[:category_breakdown].empty? %>
+        <em>No data</em>
+      <% else %>
+        <% day[:category_breakdown].each do |category, seconds| %>
+          <% hours = (seconds / 3600).floor %>
+          <% minutes = ((seconds % 3600) / 60).floor %>
+
+          <div>
+            <%= category.name %>: <%= hours %>h <%= minutes %>m
+          </div>
+        <% end %>
+      <% end %>
+
+      <hr>
+
+      <% total = day[:total_seconds] %>
+      <strong>
+        Total:
+        <%= (total / 3600).floor %>h
+        <%= ((total % 3600) / 60).floor %>m
+      </strong>
+
+    </div>
+
+  <% end %>
+
+</div>
+
+<hr>
+
+<h3>Weekly Total:</h3>
+
+<p>
+  <% weekly_hours = (@weekly_total / 3600).floor %>
+  <% weekly_minutes = ((@weekly_total % 3600) / 60).floor %>
+
+  <strong><%= weekly_hours %>h <%= weekly_minutes %>m</strong>
+</p>
